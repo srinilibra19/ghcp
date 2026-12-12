@@ -4,6 +4,25 @@ import { describe, expect, it } from "vitest";
 import { Calculator } from "./Calculator";
 
 describe("Calculator", () => {
+  it("applies the selected color theme and exposes the active choice accessibly", async () => {
+    const user = userEvent.setup();
+    render(<Calculator />);
+
+    const calculator = screen.getByRole("region", { name: "Scientific calculator" });
+    const lime = screen.getByRole("button", { name: "Lime calculator color" });
+    const ocean = screen.getByRole("button", { name: "Ocean calculator color" });
+
+    expect(calculator).toHaveAttribute("data-color", "lime");
+    expect(lime).toHaveAttribute("aria-pressed", "true");
+    expect(ocean).toHaveAttribute("aria-pressed", "false");
+
+    await user.click(ocean);
+
+    expect(calculator).toHaveAttribute("data-color", "ocean");
+    expect(lime).toHaveAttribute("aria-pressed", "false");
+    expect(ocean).toHaveAttribute("aria-pressed", "true");
+  });
+
   it("calculates with precedence using the keypad", async () => {
     const user = userEvent.setup();
     render(<Calculator />);

@@ -29,6 +29,7 @@ npm run build
 - Arithmetic with decimals, unary signs, parentheses, operator precedence, and percentages.
 - `sin`, `cos`, `tan`, square root, square, powers, `ln`, `log10`, and the `π` and `e` constants.
 - Degree/radian mode, with degrees selected initially.
+- Four calculator accent colors: lime, ocean, violet, and coral.
 - Session-only calculation history and memory controls (`MC`, `MR`, `M+`, `M−`).
 - Keyboard input: number/operator keys, `Enter` to calculate, `Backspace` to delete, and `Escape` to clear.
 - Accessible controls and a layout that adapts to mobile and desktop screens.
