@@ -30,6 +30,13 @@ interface HistoryEntry {
   result: number;
 }
 
+const calculatorColors = [
+  { name: "lime", label: "Lime", value: "#a7f078" },
+  { name: "ocean", label: "Ocean", value: "#80b8ff" },
+  { name: "violet", label: "Violet", value: "#c1a0ff" },
+  { name: "coral", label: "Coral", value: "#ff91b4" },
+] as const;
+
 const scientificButtons: CalculatorButton[] = [
   { label: "sin", token: "sin(", kind: "function" },
   { label: "cos", token: "cos(", kind: "function" },
@@ -74,6 +81,7 @@ export function Calculator() {
   const [error, setError] = useState("");
   const [justEvaluated, setJustEvaluated] = useState(false);
   const [angleMode, setAngleMode] = useState<AngleMode>("DEG");
+  const [calculatorColor, setCalculatorColor] = useState<(typeof calculatorColors)[number]["name"]>("lime");
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [memory, setMemory] = useState(0);
   const [hasMemory, setHasMemory] = useState(false);
@@ -255,22 +263,39 @@ export function Calculator() {
   const displayValue = result === null ? expression : formatNumber(result);
 
   return (
-    <section className="calculator-layout" aria-label="Scientific calculator">
+    <section className="calculator-layout" aria-label="Scientific calculator" data-color={calculatorColor}>
       <div className="calculator-card">
         <div className="calculator-toolbar">
           <div className="mode-label">
             <span className="status-dot" aria-hidden="true" />
             SCIENTIFIC
           </div>
-          <button
-            type="button"
-            className="mode-toggle"
-            aria-label={`Angle mode: ${angleMode}. Switch to ${angleMode === "DEG" ? "radians" : "degrees"}`}
-            onClick={() => handleAction("angle")}
-          >
-            {angleMode}
-            <span aria-hidden="true">⌄</span>
-          </button>
+          <div className="calculator-toolbar-controls">
+            <div className="color-picker" role="group" aria-label="Calculator color">
+              <span className="color-picker-label">Color</span>
+              {calculatorColors.map((color) => (
+                <button
+                  key={color.name}
+                  type="button"
+                  className="color-option"
+                  aria-label={`${color.label} calculator color`}
+                  aria-pressed={calculatorColor === color.name}
+                  onClick={() => setCalculatorColor(color.name)}
+                >
+                  <span className="color-swatch" style={{ backgroundColor: color.value }} aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="mode-toggle"
+              aria-label={`Angle mode: ${angleMode}. Switch to ${angleMode === "DEG" ? "radians" : "degrees"}`}
+              onClick={() => handleAction("angle")}
+            >
+              {angleMode}
+              <span aria-hidden="true">⌄</span>
+            </button>
+          </div>
         </div>
 
         <div className={`display-panel${error ? " display-error" : ""}`}>
