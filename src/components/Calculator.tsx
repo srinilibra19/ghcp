@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties, type PointerEvent } from "react";
 import {
   CalculatorError,
   evaluateExpression,
@@ -112,6 +112,27 @@ export function Calculator() {
 
   function updateAppearanceColor(color: keyof AppearanceColors, value: string) {
     setAppearanceColors((current) => ({ ...current, [color]: value }));
+  }
+
+  function tiltCalculatorCard(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType === "touch" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+
+    const bounds = event.currentTarget.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
+
+    const pointerX = Math.min(1, Math.max(0, (event.clientX - bounds.left) / bounds.width));
+    const pointerY = Math.min(1, Math.max(0, (event.clientY - bounds.top) / bounds.height));
+    const card = event.currentTarget;
+    card.style.setProperty("--card-tilt-x", `${((0.5 - pointerY) * 7).toFixed(2)}deg`);
+    card.style.setProperty("--card-tilt-y", `${((pointerX - 0.5) * 9).toFixed(2)}deg`);
+    card.style.setProperty("--pointer-x", `${(pointerX * 100).toFixed(1)}%`);
+    card.style.setProperty("--pointer-y", `${(pointerY * 100).toFixed(1)}%`);
+  }
+
+  function resetCalculatorCardTilt(event: PointerEvent<HTMLDivElement>) {
+    for (const property of ["--card-tilt-x", "--card-tilt-y", "--pointer-x", "--pointer-y"]) {
+      event.currentTarget.style.removeProperty(property);
+    }
   }
 
   function clear() {
@@ -297,7 +318,12 @@ export function Calculator() {
       data-color={calculatorColor}
       style={calculatorStyle}
     >
-      <div className="calculator-card">
+      <div
+        className="calculator-card"
+        onPointerMove={tiltCalculatorCard}
+        onPointerLeave={resetCalculatorCardTilt}
+        onPointerCancel={resetCalculatorCardTilt}
+      >
         <div className="calculator-toolbar">
           <div className="mode-label">
             <span className="status-dot" aria-hidden="true" />

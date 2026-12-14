@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { Calculator } from "./Calculator";
 
 describe("Calculator", () => {
@@ -47,6 +47,36 @@ describe("Calculator", () => {
     expect(calculator.style.getPropertyValue("--calculator-background")).toBe("#1c2333");
     expect(calculator.style.getPropertyValue("--button-background")).toBe("#202738");
     expect(calculator.style.getPropertyValue("--button-foreground")).toBe("#edf0f7");
+  });
+
+  it("tilts toward the pointer and returns to neutral when the pointer leaves", () => {
+    render(<Calculator />);
+
+    const calculatorCard = screen
+      .getByRole("region", { name: "Scientific calculator" })
+      .querySelector<HTMLDivElement>(".calculator-card");
+    if (!calculatorCard) throw new Error("Calculator card was not rendered.");
+
+    vi.spyOn(calculatorCard, "getBoundingClientRect").mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 400,
+      height: 600,
+    } as DOMRect);
+
+    const pointerMove = new Event("pointermove", { bubbles: true });
+    Object.assign(pointerMove, { clientX: 400, clientY: 0, pointerType: "mouse" });
+    fireEvent(calculatorCard, pointerMove);
+
+    expect(calculatorCard.style.getPropertyValue("--card-tilt-x")).toBe("3.50deg");
+    expect(calculatorCard.style.getPropertyValue("--card-tilt-y")).toBe("4.50deg");
+    expect(calculatorCard.style.getPropertyValue("--pointer-x")).toBe("100.0%");
+
+    fireEvent.pointerLeave(calculatorCard);
+
+    expect(calculatorCard.style.getPropertyValue("--card-tilt-x")).toBe("");
+    expect(calculatorCard.style.getPropertyValue("--card-tilt-y")).toBe("");
+    expect(calculatorCard.style.getPropertyValue("--pointer-x")).toBe("");
   });
 
   it("calculates with precedence using the keypad", async () => {
