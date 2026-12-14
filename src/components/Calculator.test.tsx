@@ -23,6 +23,32 @@ describe("Calculator", () => {
     expect(ocean).toHaveAttribute("aria-pressed", "true");
   });
 
+  it("lets users customize calculator and button colors and reset them", async () => {
+    const user = userEvent.setup();
+    render(<Calculator />);
+
+    await user.click(screen.getByText("Customize colors"));
+
+    const calculator = screen.getByRole("region", { name: "Scientific calculator" });
+    const calculatorBackground = screen.getByLabelText("Calculator background");
+    const buttonBackground = screen.getByLabelText("Button background");
+    const buttonText = screen.getByLabelText("Button text");
+
+    fireEvent.change(calculatorBackground, { target: { value: "#123456" } });
+    fireEvent.change(buttonBackground, { target: { value: "#234567" } });
+    fireEvent.change(buttonText, { target: { value: "#fefefe" } });
+
+    expect(calculator.style.getPropertyValue("--calculator-background")).toBe("#123456");
+    expect(calculator.style.getPropertyValue("--button-background")).toBe("#234567");
+    expect(calculator.style.getPropertyValue("--button-foreground")).toBe("#fefefe");
+
+    await user.click(screen.getByRole("button", { name: "Reset colors" }));
+
+    expect(calculator.style.getPropertyValue("--calculator-background")).toBe("#1c2333");
+    expect(calculator.style.getPropertyValue("--button-background")).toBe("#202738");
+    expect(calculator.style.getPropertyValue("--button-foreground")).toBe("#edf0f7");
+  });
+
   it("calculates with precedence using the keypad", async () => {
     const user = userEvent.setup();
     render(<Calculator />);

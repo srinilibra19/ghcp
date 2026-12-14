@@ -124,11 +124,15 @@ a:focus-visible {
 .history-card {
   border: 1px solid var(--line);
   border-radius: 20px;
-  background: linear-gradient(145deg, rgba(28, 35, 51, 0.98), rgba(23, 29, 42, 0.98));
   box-shadow: 0 22px 70px rgba(0, 0, 0, 0.22);
 }
 
 .calculator-card {
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--calculator-background), white 4%),
+    var(--calculator-background)
+  );
   padding: 24px;
 }
 
@@ -181,6 +185,81 @@ a:focus-visible {
   height: 12px;
   border: 1px solid rgba(255, 255, 255, 0.35);
   border-radius: 50%;
+}
+
+.appearance-settings {
+  margin-top: 12px;
+}
+
+.appearance-settings summary {
+  width: fit-content;
+  color: #b7c0d1;
+  font-size: 11px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.appearance-settings summary::-webkit-details-marker {
+  display: none;
+}
+
+.appearance-settings summary::before {
+  display: inline-block;
+  width: 16px;
+  color: var(--accent);
+  content: "+";
+  font-weight: 700;
+}
+
+.appearance-settings[open] summary::before {
+  content: "−";
+}
+
+.appearance-controls {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: rgba(8, 12, 21, 0.28);
+}
+
+.appearance-control {
+  display: flex;
+  min-height: 34px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #aab4c7;
+  font-size: 11px;
+}
+
+.appearance-control input[type="color"] {
+  width: 44px;
+  height: 30px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface-raised);
+  cursor: pointer;
+}
+
+.appearance-control input[type="color"]:focus-visible,
+.appearance-reset:focus-visible,
+.appearance-settings summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.appearance-reset {
+  justify-self: start;
+  padding: 5px 0;
+  border: 0;
+  color: var(--accent);
+  background: transparent;
+  font-size: 11px;
+  cursor: pointer;
 }
 
 .mode-label,
@@ -342,8 +421,8 @@ a:focus-visible {
   height: 54px;
   border: 1px solid rgba(220, 229, 248, 0.045);
   border-radius: 11px;
-  color: #edf0f7;
-  background: var(--surface-raised);
+  color: var(--button-foreground);
+  background: var(--button-background);
   font-family: Consolas, "Courier New", monospace;
   font-size: 17px;
   cursor: pointer;
@@ -362,14 +441,14 @@ a:focus-visible {
 
 .key-scientific {
   height: 43px;
-  color: #bcc6d8;
-  background: rgba(33, 41, 58, 0.8);
+  color: var(--button-foreground);
+  background: color-mix(in srgb, var(--button-background), white 5%);
   font-size: 13px;
 }
 
 .key-muted {
-  color: #aab4c7;
-  background: #252d3e;
+  color: var(--button-foreground);
+  background: var(--button-background);
   font-size: 13px;
 }
 
@@ -414,6 +493,7 @@ a:focus-visible {
   min-height: 100%;
   flex-direction: column;
   padding: 24px 20px 17px;
+  background: linear-gradient(145deg, rgba(28, 35, 51, 0.98), rgba(23, 29, 42, 0.98));
 }
 
 .eyebrow {

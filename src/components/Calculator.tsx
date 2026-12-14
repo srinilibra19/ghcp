@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import {
   CalculatorError,
   evaluateExpression,
@@ -29,6 +29,24 @@ interface HistoryEntry {
   expression: string;
   result: number;
 }
+
+interface AppearanceColors {
+  calculatorBackground: string;
+  buttonBackground: string;
+  buttonForeground: string;
+}
+
+type CalculatorStyle = CSSProperties & {
+  "--calculator-background": string;
+  "--button-background": string;
+  "--button-foreground": string;
+};
+
+const defaultAppearanceColors: AppearanceColors = {
+  calculatorBackground: "#1c2333",
+  buttonBackground: "#202738",
+  buttonForeground: "#edf0f7",
+};
 
 const calculatorColors = [
   { name: "lime", label: "Lime", value: "#a7f078" },
@@ -82,9 +100,19 @@ export function Calculator() {
   const [justEvaluated, setJustEvaluated] = useState(false);
   const [angleMode, setAngleMode] = useState<AngleMode>("DEG");
   const [calculatorColor, setCalculatorColor] = useState<(typeof calculatorColors)[number]["name"]>("lime");
+  const [appearanceColors, setAppearanceColors] = useState(defaultAppearanceColors);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [memory, setMemory] = useState(0);
   const [hasMemory, setHasMemory] = useState(false);
+  const calculatorStyle: CalculatorStyle = {
+    "--calculator-background": appearanceColors.calculatorBackground,
+    "--button-background": appearanceColors.buttonBackground,
+    "--button-foreground": appearanceColors.buttonForeground,
+  };
+
+  function updateAppearanceColor(color: keyof AppearanceColors, value: string) {
+    setAppearanceColors((current) => ({ ...current, [color]: value }));
+  }
 
   function clear() {
     setExpression("0");
@@ -263,7 +291,12 @@ export function Calculator() {
   const displayValue = result === null ? expression : formatNumber(result);
 
   return (
-    <section className="calculator-layout" aria-label="Scientific calculator" data-color={calculatorColor}>
+    <section
+      className="calculator-layout"
+      aria-label="Scientific calculator"
+      data-color={calculatorColor}
+      style={calculatorStyle}
+    >
       <div className="calculator-card">
         <div className="calculator-toolbar">
           <div className="mode-label">
@@ -271,8 +304,8 @@ export function Calculator() {
             SCIENTIFIC
           </div>
           <div className="calculator-toolbar-controls">
-            <div className="color-picker" role="group" aria-label="Calculator color">
-              <span className="color-picker-label">Color</span>
+            <div className="color-picker" role="group" aria-label="Accent color palette">
+              <span className="color-picker-label">Accent</span>
               {calculatorColors.map((color) => (
                 <button
                   key={color.name}
@@ -297,6 +330,43 @@ export function Calculator() {
             </button>
           </div>
         </div>
+
+        <details className="appearance-settings">
+          <summary>Customize colors</summary>
+          <div className="appearance-controls">
+            <label className="appearance-control">
+              <span>Calculator background</span>
+              <input
+                type="color"
+                value={appearanceColors.calculatorBackground}
+                onChange={(event) => updateAppearanceColor("calculatorBackground", event.currentTarget.value)}
+              />
+            </label>
+            <label className="appearance-control">
+              <span>Button background</span>
+              <input
+                type="color"
+                value={appearanceColors.buttonBackground}
+                onChange={(event) => updateAppearanceColor("buttonBackground", event.currentTarget.value)}
+              />
+            </label>
+            <label className="appearance-control">
+              <span>Button text</span>
+              <input
+                type="color"
+                value={appearanceColors.buttonForeground}
+                onChange={(event) => updateAppearanceColor("buttonForeground", event.currentTarget.value)}
+              />
+            </label>
+            <button
+              type="button"
+              className="appearance-reset"
+              onClick={() => setAppearanceColors(defaultAppearanceColors)}
+            >
+              Reset colors
+            </button>
+          </div>
+        </details>
 
         <div className={`display-panel${error ? " display-error" : ""}`}>
           <div className="expression-line" data-testid="expression">
